@@ -59,17 +59,26 @@ robots.txt, sitemap.xml, llms.txt   GENERATED, by the same tool
 css/lc-kit.css        VENDORED shell: theme, top bar, footer, controls
 js/lc-kit.js          VENDORED shell: theme cycle, mountShell(), token()
 css/style.css         this tool only: copper palette, board, canvas stage
-js/app.js             the viewer: canvas render, filters, net highlight
+js/app.js             this site's adapter for the viewer: shell, board list, ?hidden=1, pages, links
+js/pcb-viewer/        VENDORED viewer: canvas render, copper, parts, filters, net highlight
 js/parts.js           the parts list as HTML: one renderer for the pages and the viewer
 data/boards.json      the board index the picker is built from
 data/lc-products.json VENDORED: each board's product page and 3D model, beside the picker
 data/<id>.json        outline, placement, categories, netlist   -- always fetched
 data/<id>.copper.json the eight copper layers                   -- fetched on demand
-tools/gen-layout-data.py   ODB++ export -> the two data files
+tools/gen-layout-data.py   ODB++ export -> the two data files (BOARDS, pin colours, publish filter)
+tools/pcb-viewer/slim.py   VENDORED with the viewer: the shrink and the base/copper split
+tools/sync-viewer.py       copies the viewer and slim.py in from the PCB tools repository
 tools/render.mjs           data/ -> the board pages, robots.txt, sitemap.xml, llms.txt
-tools/check-site.py        the pre-publish gate CI runs
+tools/check-site.py        the pre-publish gate CI runs (the vendored viewer's hashes included)
 tools/check-kit.py         proves the vendored shell has not been hand-edited
 ```
+
+**Do not edit `js/pcb-viewer/` or `tools/pcb-viewer/` here either.** They are the
+board viewer of the PCB tools repository, which is private, so the copy is
+committed: `tools/sync-viewer.py <checkout>` writes them with a header naming
+their source and a `manifest.json` of their hashes, and `tools/check-site.py`
+fails CI on a file that no longer matches.
 
 A board marked `hidden` in `data/boards.json` (pre-production, unreleased, or
 another maker's reference) is listed and opened only under `?hidden=1`. That is

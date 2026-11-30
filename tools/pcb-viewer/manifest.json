@@ -1,0 +1,11 @@
+{
+ "generated_by": "tools/sync-viewer.py",
+ "source": "the PCB tools repository",
+ "files": [
+  {
+   "file": "slim.py",
+   "from": "viewer/slim.py",
+   "sha256": "2f18ed79005707e281893f8deb614531fd207ec394ae2c330641e73dd0fb6e12"
+  }
+ ]
+}

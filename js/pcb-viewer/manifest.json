@@ -1,0 +1,11 @@
+{
+ "generated_by": "tools/sync-viewer.py",
+ "source": "the PCB tools repository",
+ "files": [
+  {
+   "file": "pcb-viewer.js",
+   "from": "viewer/pcb-viewer.js",
+   "sha256": "d30050bdb2881bb0114120baa90d438a3a016f7a17473263899476dedae0ebee"
+  }
+ ]
+}

@@ -15,10 +15,13 @@ and rewrites data/boards.json from the manifest below.
 The split is the whole point. A visitor who opens a board and never turns on a
 copper layer -- which is most of them, the placement view is what the page is
 for -- pays for the placement alone, and the copper arrives only if they ask a
-layer to appear. Within each file the shrink is arithmetic rather than
-selective: separators without spaces, coordinates rounded to the export's own
-resolution, and fields dropped when they carry the default. Nothing the
-renderer reads is removed, so a board drawn from these files is the same board.
+layer to appear.
+
+The shrink and the split are the board viewer's own (tools/pcb-viewer/slim.py,
+VENDORED with the viewer by tools/sync-viewer.py; edit it in the PCB tools
+repository). What this adds is this site's: the manifest below, the header
+pins' colours read from the pinout site, the part-property filter
+(publish_filter.py) and the backstop behind it.
 
 BOARD VISIBILITY. Every board in the manifest ships. `hidden` keeps a board out
 of the picker until ?hidden=1 asks for it, exactly as the pinout site does it,
@@ -41,7 +44,9 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "pcb-viewer"))
 import publish_filter  # noqa: E402  -- which part properties a published board keeps
+import slim  # noqa: E402  -- the viewer's shrink and base/copper split (vendored)
 
 # --- the manifest -----------------------------------------------------------
 #
@@ -166,48 +171,6 @@ def check_clean(value, where, problems):
     elif isinstance(value, list):
         for i, v in enumerate(value):
             check_clean(v, f"{where}[{i}]", problems)
-
-
-# --- shrink -----------------------------------------------------------------
-
-def q(v, nd=3):
-    """Round to the export's own resolution and drop a trailing .0.
-
-    The ODB++ exports carry micron-resolution millimetres, so three decimals is
-    the data and a fourth is float noise from the unit conversion. json writes
-    17 significant digits for a value like 44.47600000000001, which is 15 bytes
-    of nothing -- across ~400k coordinates per board that alone is most of the
-    difference between the input file and the output one.
-    """
-    if not isinstance(v, (int, float)):
-        return v
-    r = round(float(v), nd)
-    i = int(r)
-    return i if r == i else r
-
-
-def qlist(seq, nd=3):
-    return [q(v, nd) for v in seq]
-
-
-def dedupe_path(segs):
-    """Drop segments a footprint's silkscreen repeats verbatim.
-
-    Several footprint libraries emit each silk outline twice -- once as the
-    part body and once as the assembly drawing on top of it -- and the exporter
-    passes both through. They are the same strokes at the same coordinates, so
-    the second copy costs bytes and draws nothing the first did not. Order is
-    preserved because an arc's sweep is defined against the segment before it.
-    """
-    seen = set()
-    out = []
-    for s in segs:
-        key = tuple(s)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append(s)
-    return out
 
 
 GPIO_HEADER_PINS = 40
@@ -502,53 +465,15 @@ def read_pin_classes(pinout_dir, board_id, primary_class=None):
     return out
 
 
-def pack_component(c, problems, where, pinclasses=None, uartclasses=None):
-    """One placed part, with the defaults left out.
+def header_colours(c, pinclasses=None, uartclasses=None):
+    """{pin designator: signal class} for a part's pads, or None.
 
-    Every key the renderer reads survives. What goes is `origin` when it is the
-    same point as `center` (it nearly always is), and the three fields whose
-    value is the default for the overwhelming majority of parts -- a null
-    height, an unmirrored part, a part that is not major. The reader supplies
-    those defaults, so absence and presence-of-default mean the same thing.
+    The class names are the pinout site's palette (--c-<class> in the kit's
+    stylesheet), so 5V is the same red in both places, and the console header
+    is coloured as its cable (wire-gnd / wire-tx / wire-rx).
     """
-    out = {
-        "r": c["refdes"],
-        "f": c.get("footprint", ""),
-        "c": c.get("category", "other"),
-        "x": q(c["center"]["x"]),
-        "y": q(c["center"]["y"]),
-        "w": q(c["size"]["w"]),
-        "h": q(c["size"]["h"]),
-    }
-    if c.get("rotation"):
-        out["rot"] = q(c["rotation"], 2)
-    if c.get("pin_count"):
-        out["p"] = c["pin_count"]
-    if c.get("mirror"):
-        out["m"] = 1
-    if c.get("is_major"):
-        out["M"] = 1
-    if c.get("height_mm") is not None:
-        out["z"] = q(c["height_mm"], 2)
-    # A mounting hole's measured bore and annular ring. The viewer draws the
-    # ring from `w`/`h` like any other part and the hole from `d`; without `d`
-    # it has to invent the bore from a fraction of the outer diameter, which is
-    # how every Pi-form-factor board ended up with 0.3 mm holes.
-    if c.get("drill_mm"):
-        out["d"] = q(c["drill_mm"])
-    if c.get("ring_mm"):
-        out["ring"] = q(c["ring_mm"])
-
-    org = c.get("origin")
-    if org and (q(org["x"]) != out["x"] or q(org["y"]) != out["y"]):
-        out["ox"], out["oy"] = q(org["x"]), q(org["y"])
-
-    silk = c.get("silk_outline")
-    if silk:
-        packed = [[s[0]] + qlist(s[1:]) for s in dedupe_path(silk)]
-        out["s"] = packed
-
     pp = c.get("pin_pads")
+    colours = None
     if pp:
         groups = pp.get("groups") if isinstance(pp, dict) and "groups" in pp else [pp]
 
@@ -577,72 +502,17 @@ def pack_component(c, problems, where, pinclasses=None, uartclasses=None):
             colours = pinclasses.get(GPIO_HEADER_KEY)
         elif by_id and pads == len(by_id):
             colours = by_id
+    return colours
 
-        packed_groups = []
-        for g in groups:
-            pos = g.get("positions") or []
-            if not pos:
-                continue
-            pg = {
-                "pw": q(g.get("pad_w", 0)), "ph": q(g.get("pad_h", 0)),
-                "sh": g.get("shape", "rect"), "pos": qlist(pos),
-            }
-            # Keyed by the CAD's own pin designators rather than by counting
-            # pads off in order: the order is right on every board here, but
-            # that is a property of the export, and a mirrored or bottom-side
-            # header would number backwards without saying so.
-            if colours:
-                cls = [colours.get(str(n), "") for n in (g.get("pins") or [])]
-                if any(cls):
-                    pg["cls"] = cls
-            packed_groups.append(pg)
-        if packed_groups:
-            out["pp"] = packed_groups
 
+def pack_component(c, problems, where, pinclasses=None, uartclasses=None):
+    """One placed part, packed by the viewer's slim.pack_component with this
+    site's header colours and only the properties publish_filter.py keeps."""
     props = publish_filter.properties(c.get("properties") or {})
     if props:
         check_clean(props, f"{where}.{c['refdes']}.properties", problems)
-        out["prop"] = props
-
-    return out
-
-
-def pack_copper(layer):
-    """A copper layer's geometry, rounded. The arrays keep their stride."""
-    return {
-        "name": layer.get("name", ""),
-        "label": layer.get("label", layer.get("name", "")),
-        "traces": qlist(layer.get("traces", [])),
-        "pads": qlist(layer.get("pads", [])),
-        "pads_rect": qlist(layer.get("pads_rect", [])),
-        "arcs": qlist(layer.get("arcs", [])),
-        "surfaces": [[v if isinstance(v, str) else q(v) for v in p]
-                     for p in layer.get("surfaces", [])],
-        "trace_count": layer.get("trace_count", len(layer.get("traces", [])) // 5),
-        "pad_count": layer.get("pad_count", len(layer.get("pads", [])) // 3),
-    }
-
-
-def pack_outline(o):
-    segs = []
-    for s in o.get("segments", []):
-        t = s["type"]
-        if t == "start":
-            segs.append(["M", q(s["x"]), q(s["y"])])
-        elif t == "line":
-            segs.append(["L", q(s["x"]), q(s["y"])])
-        elif t == "arc":
-            segs.append(["A", q(s["end_x"]), q(s["end_y"]),
-                         q(s["center_x"]), q(s["center_y"]),
-                         1 if s.get("clockwise") else 0])
-        elif t == "close":
-            segs.append(["Z"])
-    return {
-        "min": [q(o["min_x"]), q(o["min_y"])],
-        "max": [q(o["max_x"]), q(o["max_y"])],
-        "w": q(o["width"]), "h": q(o["height"]),
-        "segs": segs,
-    }
+    return slim.pack_component(c, colours=header_colours(c, pinclasses, uartclasses),
+                               properties=props)
 
 
 def convert(meta, src_path, out_dir, dry_run, pinout_dir=None, primary_class=None):
@@ -656,34 +526,10 @@ def convert(meta, src_path, out_dir, dry_run, pinout_dir=None, primary_class=Non
     for _ref, _wires in uart_headers_from_nets(raw).items():
         uartclasses.setdefault(_ref, _wires)
 
-    layers = raw.get("layers") or {"top": {"components": raw.get("components", []),
-                                           "categories": raw.get("categories", {})}}
-    base = {
-        "id": meta["id"],
-        "model": meta["model"],
-        "name": meta["name"],
-        "rev": meta["rev"],
-        "soc": meta["soc"],
-        "units": raw.get("units", "mm"),
-        "outline": pack_outline(raw["outline"]),
-        "categories": {},
-        "components": {},
-        "nets": raw.get("nets", {}),
-        "pin_nets": qlist(raw.get("pin_nets", [])),
-        # Board-level, because a hole goes THROUGH the board: the viewer draws
-        # these on both sides, where a component is only ever on one.
-        "holes": qlist(raw.get("holes", [])),
-    }
-    for side in ("top", "bot"):
-        lay = layers.get(side)
-        if not lay:
-            continue
-        base["categories"][side] = lay.get("categories", {})
-        base["components"][side] = [
-            pack_component(c, problems, f"{meta['id']}.{side}", pinclasses,
-                           uartclasses)
-            for c in lay.get("components", [])
-        ]
+    base, copper = slim.slim(
+        raw, meta,
+        pack=lambda c, side: pack_component(c, problems, f"{meta['id']}.{side}",
+                                            pinclasses, uartclasses))
 
     # SAY when a documented header found no part to colour. The two sites do
     # not always agree what a connector is called -- the pinout's 9J5 does not
@@ -747,15 +593,6 @@ def convert(meta, src_path, out_dir, dry_run, pinout_dir=None, primary_class=Non
             print(f"note {meta['id']}: pinout header {hid} ({len(m)} pins) "
                   f"not coloured ({why})", file=sys.stderr)
 
-    copper = [pack_copper(c) for c in raw.get("copper", [])]
-    base["copper_index"] = [
-        {"name": c["name"], "label": c["label"],
-         "traces": c["trace_count"], "pads": c["pad_count"]}
-        for c in copper
-    ]
-    if copper:
-        base["copper_file"] = f"{meta['id']}.copper.json"
-
     check_clean(base.get("nets", {}), f"{meta['id']}.nets", problems)
     if problems:
         print(f"REFUSED {meta['id']}: {len(problems)} value(s) name a machine or "
@@ -765,14 +602,10 @@ def convert(meta, src_path, out_dir, dry_run, pinout_dir=None, primary_class=Non
             print("  " + p, file=sys.stderr)
         raise SystemExit(2)
 
-    base_txt = json.dumps(base, separators=(",", ":"))
-    copper_txt = json.dumps(copper, separators=(",", ":")) if copper else ""
-
-    if not dry_run:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / f"{meta['id']}.json").write_text(base_txt)
-        if copper_txt:
-            (out_dir / f"{meta['id']}.copper.json").write_text(copper_txt)
+    if dry_run:
+        base_txt, copper_txt = slim.dumps(base, copper)
+    else:
+        base_txt, copper_txt = slim.write(base, copper, out_dir)
 
     return {
         "src_mb": src_path.stat().st_size / 1e6,
