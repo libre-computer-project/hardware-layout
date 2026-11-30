@@ -40,6 +40,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import publish_filter  # noqa: E402  -- which part properties a published board keeps
+
 # --- the manifest -----------------------------------------------------------
 #
 # One row per board the site offers. `src` is the file pcb_view.py produced;
@@ -131,13 +134,12 @@ BOARDS = [
 
 # --- disclosure backstop ----------------------------------------------------
 #
-# pcb_view.py filters CAD provenance out of per-component `properties` at
-# export time with an allowlist, so in principle nothing here needs checking.
-# In principle is not the standard for a repo that is public the moment it is
-# pushed, and the exports on disk may predate any given version of that filter.
-# So the same question is asked again, on the way in, against the values this
-# script is about to write: anything that looks like a filesystem path, a UNC
-# share, a URL or an address fails the build rather than shipping.
+# An export carries every property the CAD files gave each part, so each part's
+# `properties` pass publish_filter.py's allowlist before they are written. That
+# is the filter; this is the backstop behind it, for a repo that is public the
+# moment it is pushed: anything left anywhere in what this script is about to
+# write that looks like a filesystem path, a UNC share, a URL or an address
+# fails the build rather than shipping.
 
 LEAK = re.compile(
     r"""(
@@ -596,7 +598,7 @@ def pack_component(c, problems, where, pinclasses=None, uartclasses=None):
         if packed_groups:
             out["pp"] = packed_groups
 
-    props = c.get("properties")
+    props = publish_filter.properties(c.get("properties") or {})
     if props:
         check_clean(props, f"{where}.{c['refdes']}.properties", problems)
         out["prop"] = props

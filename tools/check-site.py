@@ -15,7 +15,8 @@ Four questions, in the order in which getting one wrong costs the most:
      appearing in the picker, which is the disclosure failure, not a tidiness
      one.
   2. Does every file parse, and does each carry the fields the viewer reads?
-  3. Does any string in the shipped data name a machine, a person or a path?
+  3. Does any string in the shipped data name a machine, a person or a path,
+     and does every part property carry a key tools/publish_filter.py keeps?
   4. Do the pages reference only files that exist?
   5. Do the pages tools/render.mjs writes (one per board, robots.txt,
      sitemap.xml, llms.txt) cover exactly the boards listed by default?
@@ -28,6 +29,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import publish_filter  # noqa: E402  -- the part properties a published board may keep
 
 # Same pattern the generator applies on the way in. It is repeated rather than
 # imported because this script has to be able to judge a data directory it did
@@ -148,6 +152,11 @@ def main():
             for c in comp:
                 if c.get("prop"):
                     walk_strings(c["prop"], f"{row['id']}.{c['r']}.prop", strings)
+                    # a part property outside the publish filter's allowlist
+                    for k in c["prop"]:
+                        if publish_filter.key(k) not in publish_filter.KEEP:
+                            bad.append(f"{row['id']}.{c['r']}.prop: key {k!r} is not one "
+                                       f"tools/publish_filter.py keeps")
         for where, s in strings:
             if LEAK.search(s):
                 bad.append(f"{where}: value names a path or host -- {s!r}")
