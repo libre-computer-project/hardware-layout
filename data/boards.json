@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-02",
+ "generated": "2026-11-30",
  "boards": [
   {
    "id": "aml-s905x-cc",
@@ -100,7 +100,7 @@
    "id": "aml-a311d-cc",
    "model": "AML-A311D-CC",
    "name": "Alta",
-   "rev": "V1.0C",
+   "rev": "V1.1C",
    "soc": "A311D",
    "vendor": "Amlogic",
    "status": "production",
@@ -111,8 +111,8 @@
    ],
    "layers": 8,
    "parts": {
-    "top": 281,
-    "bot": 398
+    "top": 288,
+    "bot": 429
    },
    "shares_layout_with": "aml-s905d3-cc"
   },
@@ -139,7 +139,7 @@
    "id": "aml-s905d3-cc",
    "model": "AML-S905D3-CC",
    "name": "Solitude",
-   "rev": "V1.0C",
+   "rev": "V1.1C",
    "soc": "S905D3",
    "vendor": "Amlogic",
    "status": "production",
@@ -150,8 +150,8 @@
    ],
    "layers": 8,
    "parts": {
-    "top": 281,
-    "bot": 398
+    "top": 288,
+    "bot": 429
    },
    "shares_layout_with": "aml-a311d-cc"
   },

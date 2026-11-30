@@ -122,13 +122,12 @@ board is configured in two places.
 
 ## Two products, one PCB
 
-`AML-A311D-CC` (Alta) and `AML-S905D3-CC` (Solitude) draw identically because
-they **are** one layout: the A311D (G12B) and the S905D3 (SM1) share the
-`G12A_16X14_3MM` package, and the two ODB++ archives — different job names,
-exported four minutes apart — agree on every field this site reads, down to all
-465 nets and all 679 part positions. Each board's page says so and links to its
-sibling, so the repetition reads as the hardware rather than as a mix-up in the
-data.
+`AML-A311D-CC` (Alta) and `AML-S905D3-CC` (Solitude) are one design: the A311D
+(G12B) and the S905D3 (SM1) share the `G12A_16X14_3MM` package. Both show
+V1.1C, the revision production boards are built to: the same 717 parts and the
+same netlist, with copper that differs on 11 nets between the two layouts, so
+the two views are close rather than identical. Each board's index entry names
+its sibling.
 
 ## Serving it locally
 

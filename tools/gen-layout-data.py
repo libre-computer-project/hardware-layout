@@ -88,23 +88,22 @@ BOARDS = [
     dict(id="aml-s805x-ac-v2", model="AML-S805X-AC-V2", name="Das Frite",
          soc="S805X", vendor="Amlogic", status="production", hidden=False,
          rev="V2.0C"),
-    # Alta and Solitude are ONE PCB. Their two ODB++ archives differ (different
-    # job names, exported four minutes apart) but every field this site reads
-    # out of them is identical: same outline, same 465 nets, same 281 top and
-    # 398 bottom parts at the same coordinates, and the SoC footprint is
-    # G12A_16X14_3MM_20180105 -- the package A311D (G12B) and S905D3 (SM1)
-    # share. So the board views are identical because the boards are, and each
-    # page says so rather than leaving a reader to suspect the data.
+    # Alta and Solitude are one design. Both show V1.1C, the revision production
+    # boards are built to (libretech-board-design; operator 2026-11-30). Their
+    # V1.1C layouts have the same 717 parts and the same netlist, on the
+    # package A311D (G12B) and S905D3 (SM1) share, but their copper differs on
+    # 11 nets (the board-design V1.1C record), so the two views are close
+    # rather than identical. V1.0C's two exports were identical.
     dict(id="aml-a311d-cc", model="AML-A311D-CC", name="Alta",
          soc="A311D", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0C",
+         rev="V1.1C",
          shares_layout_with="aml-s905d3-cc"),
     dict(id="aml-a311d-cm", model="AML-A311D-CM", name="Alta CM",
          soc="A311D", vendor="Amlogic", status="preprod", hidden=True,
          rev="V0.2"),
     dict(id="aml-s905d3-cc", model="AML-S905D3-CC", name="Solitude",
          soc="S905D3", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0C",
+         rev="V1.1C",
          shares_layout_with="aml-a311d-cc"),
     dict(id="med-mt83-ace", model="MED-MT83-ACE", name="Livia",
          soc="MT8385", vendor="MediaTek", status="preprod", hidden=True,
