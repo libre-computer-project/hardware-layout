@@ -45,7 +45,8 @@ import publish_filter  # noqa: E402  -- which part properties a published board 
 
 # --- the manifest -----------------------------------------------------------
 #
-# One row per board the site offers. `src` is the file pcb_view.py produced;
+# One row per board the site offers. Its export is <id>_<rev>.json, the name the
+# private export cache gives each revision whose record names its layout file;
 # `status` and `hidden` follow the pinout site's vocabulary so a reader moving
 # between the two sees one scheme:
 #
@@ -65,23 +66,23 @@ BOARDS = [
     # only: no copper routing and no netlist, `layers` 0 like La Frite.
     dict(id="aml-s905x-cc", model="AML-S905X-CC", name="Le Potato",
          soc="S905X", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0-A", src="AML-S905X-CC-V1.0-A_180611.json"),
+         rev="V1.0-A"),
     dict(id="aml-s905x-cc-v2", model="AML-S905X-CC-V2", name="Sweet Potato",
          soc="S905X", vendor="Amlogic", status="production", hidden=False,
-         rev="V2.0-C", src="AML-S905X-CC-V2.0-C_20230418.json"),
+         rev="V2.0-C"),
     dict(id="aml-s905x-cc-v3", model="AML-S905X-CC-V3", name="Das Potato",
          soc="S905X", vendor="Amlogic", status="unreleased", hidden=True,
-         rev="V3.0B", src="AML-S905X-CC-V3-ICC_20260104.json"),
+         rev="V3.0B"),
     # La Frite has no ODB++ export and is imported from the published PADS
     # mechanical DXF instead, so it carries placement, pads, values and hole
     # geometry but no netlist and no copper routing -- see `layers` in
     # boards.json, which is 0 for this board and 8 for the rest.
     dict(id="aml-s805x-ac", model="AML-S805X-AC", name="La Frite",
          soc="S805X", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0C", src="AML-S805X-AC-TOP-190308.json"),
+         rev="V1.0C"),
     dict(id="aml-s805x-ac-v2", model="AML-S805X-AC-V2", name="Das Frite",
          soc="S805X", vendor="Amlogic", status="production", hidden=False,
-         rev="V2.0C", src="AML-S805X-AC-V2.0C-0803.json"),
+         rev="V2.0C"),
     # Alta and Solitude are ONE PCB. Their two ODB++ archives differ (different
     # job names, exported four minutes apart) but every field this site reads
     # out of them is identical: same outline, same 465 nets, same 281 top and
@@ -91,24 +92,24 @@ BOARDS = [
     # page says so rather than leaving a reader to suspect the data.
     dict(id="aml-a311d-cc", model="AML-A311D-CC", name="Alta",
          soc="A311D", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0C", src="AML-A311D-CC-V1.0C_20231028.json",
+         rev="V1.0C",
          shares_layout_with="aml-s905d3-cc"),
     dict(id="aml-a311d-cm", model="AML-A311D-CM", name="Alta CM",
          soc="A311D", vendor="Amlogic", status="preprod", hidden=True,
-         rev="V0.2", src="AML-A311D-CM-V0.2.json"),
+         rev="V0.2"),
     dict(id="aml-s905d3-cc", model="AML-S905D3-CC", name="Solitude",
          soc="S905D3", vendor="Amlogic", status="production", hidden=False,
-         rev="V1.0C", src="AML-S905D3-CC-V1.0C_20231028.json",
+         rev="V1.0C",
          shares_layout_with="aml-a311d-cc"),
     dict(id="med-mt83-ace", model="MED-MT83-ACE", name="Livia",
          soc="MT8385", vendor="MediaTek", status="preprod", hidden=True,
-         rev="V0.1", src="MED-MT83-ACE-V0.1-20251205.json"),
+         rev="V0.1"),
     dict(id="med-mt88-mx", model="MED-MT88-MX", name="Virginia",
          soc="MT8370/MT8390", vendor="MediaTek", status="preprod", hidden=True,
-         rev="V0.4", src="MED-G510-V0.1-0805-1.json"),
+         rev="V0.4"),
     dict(id="mtk-g500-mmd", model="G500 MMD", name="MT8385 MMD reference",
          soc="MT8385", vendor="MediaTek", status="reference", hidden=True,
-         rev="V1", src="G500_MT8385_MMD_LPDDR4X_eMMC_V1_0928A.json"),
+         rev="V1"),
     # Renegade (V1.3-B, the board that ships) has no ODB++, no DXF of that
     # revision (the only V1 DXF is the 2017 pre-production TF-RK3328MINI V02
     # layout) and no fab package; it is read from the vendor's vector PDF
@@ -116,7 +117,7 @@ BOARDS = [
     # from J1's 2.54 mm pitch; no netlist, no copper, no footprint names).
     dict(id="roc-rk3328-cc", model="ROC-RK3328-CC", name="Renegade",
          soc="RK3328", vendor="Rockchip", status="production", hidden=False,
-         rev="V1.3-B", src="ROC-RK3328-CC-V1.3-B.json"),
+         rev="V1.3-B"),
     # Renegade V2 and Tritium, like La Frite, have no ODB++ export and are
     # imported from their PADS mechanical DXF pairs (placement, pads and holes;
     # no netlist, no copper). Tritium's pair is the H5 build of the one PCB the
@@ -126,10 +127,10 @@ BOARDS = [
     # designators.
     dict(id="roc-rk3328-cc-v2", model="ROC-RK3328-CC-V2", name="Das Renegade",
          soc="RK3328", vendor="Rockchip", status="unreleased", hidden=True,
-         rev="V2.0C", src="TF-XD-RK3328-CC-V2.0C-20221110-TOP.json"),
+         rev="V2.0C"),
     dict(id="all-h3-cc", model="ALL-H3-CC", name="Tritium",
          soc="H2+/H3/H5", vendor="Allwinner", status="production", hidden=False,
-         rev="V1.1", src="ALL-H3-CC-H5-V1.1-220802-TOP.json"),
+         rev="V1.1"),
 ]
 
 # --- disclosure backstop ----------------------------------------------------
@@ -811,7 +812,7 @@ def main():
     for meta in BOARDS:
         if wanted and meta["id"] not in wanted:
             continue
-        src = args.src / meta["src"]
+        src = args.src / f"{meta['id']}_{meta['rev']}.json"
         if not src.exists():
             print(f"{meta['id']:16s} MISSING {src}", file=sys.stderr)
             raise SystemExit(1)
