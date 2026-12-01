@@ -36,7 +36,6 @@ Usage:
 """
 
 import argparse
-import importlib.util
 import json
 import re
 import sys
@@ -177,7 +176,8 @@ GPIO_HEADER_KEY = "__gpio40__"   # not a refdes: the two sites disagree on that
 
 
 def _pinout_primary_class(pinout_dir):
-    """The pinout generator's own primary_class, imported rather than copied.
+    """The pinout's own drawn-colour rule, read from its presentation record
+    rather than copied.
 
     A pin's DRAWN colour is not its `cls`. A muxable pad can be reached by half
     a dozen peripherals and `cls` names one of them, while the board paints the
@@ -185,43 +185,41 @@ def _pinout_primary_class(pinout_dir):
     muxable pad a green GPIO. Colouring by `cls` disagreed with the pinout on
     20 of AML-A311D-CC's 40 pins.
 
-    The rule is four lines and the temptation is to restate it here. That would
+    The rule is a few lines and the temptation is to restate it here. That would
     be a second answer to the question "what colour is this pin", and the two
-    would part company the first time either moved. The pinout's generator is
-    where it lives, so this imports it -- the module is stdlib plus a sibling,
-    with its entry point behind __main__, so importing runs nothing.
+    would part company the first time either moved. The pinout states it as data
+    in its tools/presentation.json (`primary`: an ordered list of class and
+    function prefixes, and a default), so this reads it from there.
 
-    Returns None when the pinout repo is not beside this one, in which case the
-    published `primary` field is used if present and the header is left brass
-    if not. A wrong colour is worse than no colour.
+    It is only a fallback: every published pin carries its `primary`, which is
+    used first. Returns None when the record is not beside this one, in which
+    case a pin with no published `primary` is left brass. A wrong colour is
+    worse than no colour.
     """
-    tools = Path(pinout_dir).resolve().parent / "tools"
-    src = tools / "gen-pinout-data.py"
+    src = Path(pinout_dir).resolve().parent / "tools" / "presentation.json"
     if not src.exists():
-        # SAY so. Returning None silently meant that with the pinout repo not
-        # beside this one the build still exited 0, printed nothing, and shipped
-        # boards with every header uncoloured -- a full-scale loss of a feature,
-        # indistinguishable in the output from a board that has no pinout.
-        # Not "no board's headers will carry signal classes" -- that was
-        # false. The console headers found in a board's OWN netlist do not go
-        # through here at all, so the MediaTek pair keep their cable colours;
-        # what is lost is the signal classes the pinout supplies.
-        print(f"note: {src} not found -- no board will carry the pinout's "
-              f"signal classes (console headers read from a board's own "
-              f"netlist are unaffected)", file=sys.stderr)
+        # SAY so: a silent None shipped every header uncoloured with exit 0.
+        # The console headers found in a board's OWN netlist do not go through
+        # here, so the MediaTek pair keep their cable colours.
+        print(f"note: {src} not found -- a pin without a published `primary` "
+              f"carries no signal class (console headers read from a board's "
+              f"own netlist are unaffected)", file=sys.stderr)
         return None
-    sys.path.insert(0, str(tools))
     try:
-        spec = importlib.util.spec_from_file_location("lc_gen_pinout", src)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod.primary_class
-    except Exception as exc:                      # noqa: BLE001
-        print(f"note: no pin colours -- cannot import {src}: {exc}",
-              file=sys.stderr)
+        rule = json.loads(src.read_text())["primary"]
+        order, default = [(cls, tuple(prefixes)) for cls, prefixes in rule["order"]], rule["default"]
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"note: no pin colours -- cannot read the primary rule in {src}: {exc}", file=sys.stderr)
         return None
-    finally:
-        sys.path.remove(str(tools))
+
+    def primary_class(ptype, cls, funcs):
+        if ptype != "gpio":
+            return cls                              # 5V, 3.3V, GND
+        for name, prefixes in order:
+            if any(f.upper().startswith(prefixes) for f in funcs):
+                return name
+        return default
+    return primary_class
 
 
 UART_FUNC = re.compile(r"UART.*?_(TX|RX)|^(TX|RX)D?$", re.IGNORECASE)
