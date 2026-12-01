@@ -190,7 +190,9 @@ body { overflow: hidden; }
   bottom: 10px;
   padding: 4px 9px;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  /* near-solid: 11px dim text over whatever copper lies under it read 3.97:1
+     at 82%; at 94% the board shows through only faintly */
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   border: 1px solid var(--border);
   color: var(--text-dim);
   pointer-events: none;
