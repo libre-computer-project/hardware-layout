@@ -606,8 +606,12 @@ function fitView() {
     minX = Math.min(minX, c.x - c.w / 2); maxX = Math.max(maxX, c.x + c.w / 2);
     minY = Math.min(minY, c.y - c.h / 2); maxY = Math.max(maxY, c.y + c.h / 2);
   }
-  const m = 24;
-  vs = Math.min((cw - 2 * m) / (maxX - minX), (ch - 2 * m) / (maxY - minY));
+  /* The margin shrinks with the stage, and the scale stays positive: a stage
+     shorter than two margins (a phone held sideways, or a stage measured
+     mid-layout at 0px) made it negative, and every radius drawn from it threw
+     in canvas arc(). */
+  const m = Math.max(0, Math.min(24, (Math.min(cw, ch) - 2) / 4));
+  vs = Math.max(1e-6, Math.min((cw - 2 * m) / (maxX - minX), (ch - 2 * m) / (maxY - minY)));
   vx = (cw - (maxX - minX) * vs) / 2 - minX * vs;
   vy = (ch - (maxY - minY) * vs) / 2 + maxY * vs;   /* y is flipped: CAD is up */
 }
