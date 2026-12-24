@@ -1,4 +1,4 @@
-/* lc-kit 1 sha256:86b0d75f054c8bfbd389c4d382857acb0769e34cd422813f1e19bf710a396318 */
+/* lc-kit 1 sha256:e87501aafc3a36feec66fc6ecde12abcdfaf0bfb56834fe98d517342c7cbc605 */
 /* Libre Computer hardware-tool shell — shared by the GPIO pinout, the board
    layout viewer and the power tree.
  *
@@ -898,6 +898,12 @@ html.lc-embed .lc-topbar { position: static; padding: 6px 12px; }
 @media (pointer: coarse) {
   .lc-footer-social a { min-width: 44px; min-height: 44px; }
 }
+/* ... and is spaced like the names beside it: the target's spare width lies
+   over the dots. */
+.lc-footer-social a[href*="//x.com/"]:not(:has(img, svg)) { margin-inline: -7px; }
+@media (pointer: coarse) {
+  .lc-footer-social a[href*="//x.com/"]:not(:has(img, svg)) { margin-inline: -14px; }
+}
 /* Its four groups (Boards, Developers, Learn, Company), side by side. */
 .lc-footer-links { display: flex; flex-wrap: wrap; gap: 6px 32px; margin-bottom: 6px; }
 .lc-footer-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
@@ -915,6 +921,9 @@ html.lc-embed .lc-topbar { position: static; padding: 6px 12px; }
 .lc-tool-index h2 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
 .lc-tool-index p { margin: 0 0 8px; }
 .lc-tool-index ul { margin: 0; padding-left: 18px; columns: 16rem; }
+/* a pointer's 24px target (WCAG 2.5.8), the rows apart by as much */
+.lc-tool-index li { padding-block: 4px; }
+.lc-tool-index li a { padding-block: 4px; }
 
 /* A page's own note above the footer: where its data comes from, and the
    education module that explains it. */
@@ -941,7 +950,7 @@ html.lc-embed .lc-page-note { display: none; }
   font-size: 14px;
 }
 
-.lc-panel h3 {
+.lc-panel :is(h2, h3) {
   margin: 16px 0 6px;
   font-size: 11px;
   font-weight: 700;
@@ -949,7 +958,7 @@ html.lc-embed .lc-page-note { display: none; }
   letter-spacing: .9px;
   color: var(--text-dim);
 }
-.lc-panel h3:first-child { margin-top: 0; }
+.lc-panel :is(h2, h3):first-child { margin-top: 0; }
 
 /* A data table, the same on every site: ruled rows, small dim uppercase
    column headers like the panel headings above. A site adds only what its

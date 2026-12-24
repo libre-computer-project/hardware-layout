@@ -1,38 +1,38 @@
 {
  "https://layout.hardware.libre.computer/": {
-  "hash": "fc76f9a1600b5ae0",
-  "date": "2026-11-26"
+  "hash": "c0c3fbc7d11ac2c3",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-s905x-cc/": {
-  "hash": "6ab7da84f5c17ac0",
-  "date": "2026-11-26"
+  "hash": "68f192cc9a684286",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-s905x-cc-v2/": {
-  "hash": "bcd547bea9d1d3e4",
-  "date": "2026-11-26"
+  "hash": "6835e05f679bb42c",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-s805x-ac/": {
-  "hash": "e60a6ff697faa3a7",
-  "date": "2026-11-26"
+  "hash": "2ad5472e0cd86407",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-s805x-ac-v2/": {
-  "hash": "532566ca66536262",
-  "date": "2026-11-26"
+  "hash": "8fc120d36997d295",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-a311d-cc/": {
-  "hash": "95f412a9ad52828a",
-  "date": "2026-11-30"
+  "hash": "040d6b4716fc48a2",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/aml-s905d3-cc/": {
-  "hash": "d5b4cebea36d006d",
-  "date": "2026-11-30"
+  "hash": "742628ca08bb918b",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/roc-rk3328-cc/": {
-  "hash": "a9544e58522f6656",
-  "date": "2026-11-26"
+  "hash": "0ea64b9744458bbf",
+  "date": "2026-12-24"
  },
  "https://layout.hardware.libre.computer/all-h3-cc/": {
-  "hash": "35c1baf1ff9e08ef",
-  "date": "2026-11-26"
+  "hash": "b2ac8c4af56b0bd5",
+  "date": "2026-12-24"
  }
 }
