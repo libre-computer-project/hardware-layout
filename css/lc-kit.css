@@ -1,4 +1,4 @@
-/* lc-kit 1 sha256:7edf102c7a26eeb5eccc6d879881184b3fcd38f9701237707da5fee8d4216a94 */
+/* lc-kit 1 sha256:86b0d75f054c8bfbd389c4d382857acb0769e34cd422813f1e19bf710a396318 */
 /* Libre Computer hardware-tool shell — shared by the GPIO pinout, the board
    layout viewer and the power tree.
  *
@@ -212,7 +212,9 @@ body {
 }
 
 a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* Nothing is underlined on hover (operator, 2026-12-23): the colour deepens.
+   No more specific than `a`, so a button's or menu's own colour wins. */
+a:where(:hover) { color: var(--accent-hover); }
 
 /* Monospace text in the one stack (zero specificity: a site's own rule wins) */
 :where(code, kbd, samp, pre) { font-family: var(--mono); }
