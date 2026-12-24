@@ -1,4 +1,4 @@
-/* lc-kit 1 sha256:a5842e2ff7e130c8f3667d9f27a5263701c000a35ecfa6974e6c7b28bc84f23c */
+/* lc-kit 1 sha256:105058f99b11cd577feaeb68fdcdd8597ea272ef407067363278dbf7b08faa13 */
 /* Libre Computer hardware-tool shell — shared by the GPIO pinout, the board
    layout viewer and the power tree.
  *
@@ -562,15 +562,20 @@ a.lc-site:hover { color: var(--accent); text-decoration: none; }
 .lc-subnav-pages { margin-left: auto; }
 .lc-subnav-local { padding-top: 5px; padding-bottom: 5px; background: var(--bg-raised); }
 .lc-subnav-local .lc-subnav-pages { margin-left: 0; }
-.lc-subnav a { color: var(--text-dim); white-space: nowrap; }
-.lc-subnav a:hover { color: var(--accent); text-decoration: none; }
+/* Three voices, one meaning each (operator, 2026-12-24: links and labels looked
+   alike): the link colour is a link, bold text is the page you are on, small
+   grey capitals are a label and never a link. libre.computer's own bar
+   (css/style.css .board-menu) uses the same three. */
+.lc-subnav a { color: var(--accent); white-space: nowrap; }
+.lc-subnav a:hover { color: var(--accent-hover); text-decoration: none; }
 .lc-subnav a[aria-current] { color: var(--text); font-weight: 600; }
-.lc-subnav-label {
+.lc-subnav-label,
+.lc-board-group-label {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 500;
+  letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-dim);
 }
 /* The trail in front of the row (sync.py crumbs_html): where this page sits,
    Products › board › view or Libre Computer › family › tool. The row
@@ -584,15 +589,12 @@ a.lc-site:hover { color: var(--accent); text-decoration: none; }
 .lc-crumbs span[aria-hidden] { margin: 0 4px; }
 .lc-crumbs [aria-current] { color: var(--text); }
 /* On a board's page the row is the board's menu: Overview, Downloads, then
-   its Hardware and Software views, each group behind a small label. */
+   its Hardware and Software views, each group behind a small label and, on a
+   wide screen, a rule. */
 .lc-board-group { display: inline-flex; align-items: baseline; gap: 4px 12px; }
-.lc-board-group-label {
-  font-size: 11px;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: .06em;
+@media (min-width: 820px) {
+  .lc-board-group { padding-left: 18px; border-left: 1px solid var(--border); }
 }
-.lc-subnav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 /* Narrow: the row WRAPS, so every view of the board and every tool of the
    family is on screen at 390px. It used to be one sideways-scrolling row with
    the scrollbar hidden, 1,140px of board menu in a 390px phone, and a view
