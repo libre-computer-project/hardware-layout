@@ -1,4 +1,4 @@
-/* lc-kit 1 sha256:e87501aafc3a36feec66fc6ecde12abcdfaf0bfb56834fe98d517342c7cbc605 */
+/* lc-kit 1 sha256:45f57577be64f0b76a9269e57d67a09a082b7364e5772c0fbe06e834ea36f361 */
 /* Libre Computer hardware-tool shell — shared by the GPIO pinout, the board
    layout viewer and the power tree.
  *
@@ -913,6 +913,13 @@ html.lc-embed .lc-topbar { position: static; padding: 6px 12px; }
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--footer-fg);
+}
+
+/* On a touch screen a link that is a list item or a table cell is a 24px
+   target (WCAG 2.5.8). :where(), so any site's own padding wins. */
+@media (pointer: coarse) {
+  :where(main, .lc-main) :where(li, td, th) > :where(a),
+  :where(main, .lc-main) :where(summary) { padding-block: 3px; }
 }
 
 /* A tool's front page: what the tool shows and every board's own page, in
