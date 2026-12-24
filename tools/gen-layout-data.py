@@ -506,6 +506,10 @@ def pack_component(c, problems, where, pinclasses=None, uartclasses=None):
     """One placed part, packed by the viewer's slim.pack_component with this
     site's header colours and only the properties publish_filter.py keeps."""
     props = publish_filter.properties(c.get("properties") or {})
+    # Alta's and Solitude's CAD draws the main chip with the pin-compatible
+    # S905D2's library part: show the chip the board carries.
+    if props and props.get("Value") == "S905D2":
+        props = {**props, "Value": "A311D" if where.startswith("aml-a311d") else "S905D3"}
     if props:
         check_clean(props, f"{where}.{c['refdes']}.properties", problems)
     return slim.pack_component(c, colours=header_colours(c, pinclasses, uartclasses),
