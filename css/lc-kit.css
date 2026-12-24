@@ -1,4 +1,4 @@
-/* lc-kit 1 sha256:45f57577be64f0b76a9269e57d67a09a082b7364e5772c0fbe06e834ea36f361 */
+/* lc-kit 1 sha256:fa497c1a0b6a7fbf53365abfdc2fe6df690d487d7350bbd94a270c1abac9e117 */
 /* Libre Computer hardware-tool shell — shared by the GPIO pinout, the board
    layout viewer and the power tree.
  *
@@ -900,9 +900,9 @@ html.lc-embed .lc-topbar { position: static; padding: 6px 12px; }
 }
 /* ... and is spaced like the names beside it: the target's spare width lies
    over the dots. */
-.lc-footer-social a[href*="//x.com/"]:not(:has(img, svg)) { margin-inline: -7px; }
+.lc-footer-social a[href*="/x.com/"]:not(:has(img, svg)) { margin-inline: -7px; }
 @media (pointer: coarse) {
-  .lc-footer-social a[href*="//x.com/"]:not(:has(img, svg)) { margin-inline: -14px; }
+  .lc-footer-social a[href*="/x.com/"]:not(:has(img, svg)) { margin-inline: -14px; }
 }
 /* Its four groups (Boards, Developers, Learn, Company), side by side. */
 .lc-footer-links { display: flex; flex-wrap: wrap; gap: 6px 32px; margin-bottom: 6px; }
